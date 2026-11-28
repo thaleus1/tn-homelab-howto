@@ -130,7 +130,7 @@ tn-homelab-howto/
     ├── arr-stack/               # Sonarr, Radarr, Prowlarr, Bazarr, Lidarr, Cleanuparr
     ├── downloaders/             # qBittorrent + Gluetun VPN killswitch, SABnzbd
     ├── databases/               # CloudNative-PG high-availability PostgreSQL cluster
-    ├── utilities/               # Home Assistant, Uptime Kuma, GitLab CE, OnlyOffice, OwnCloud
+    ├── utilities/               # Home Assistant, Uptime Kuma, GitLab CE, OnlyOffice, OwnCloud, BentoPDF
     └── portal/                  # Unified zero-trust homelab web portal
 ```
 
