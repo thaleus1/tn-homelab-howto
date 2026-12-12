@@ -42,6 +42,7 @@ flowchart TD
             W2["Worker 2 (VM 132) - 12GB RAM + iGPU"]
             W3["Worker 3 (VM 133) - 12GB RAM + iGPU"]
             W4["Worker 4 (VM 111) - 12GB RAM + iGPU"]
+            W5["Worker 5 (VM 135) - 12GB RAM + iGPU"]
             W6["Worker 6 (VM 136) - 12GB RAM + iGPU"]
             W7["Worker 7 (VM 137) - 12GB RAM + iGPU"]
         end
@@ -81,10 +82,12 @@ In standard Kubernetes clusters, pods and persistent storage often share nodes. 
 * **Our Solution**: We separate **Dedicated Storage Nodes** (`rke2-longhorn1,3,4`) from **Compute Workers** (`rke2-worker1..7`).
 * Storage nodes run Longhorn replication engines on dedicated 1.45 TB NVMe virtual disks. General application workloads are tainted or disabled (`node-role.kubernetes.io/storage=true`).
 * Compute worker nodes have storage scheduling **disabled** (`allowScheduling: false`). Worker nodes can reboot, drain, or crash without triggering replica rebuilds.
+* **RWO vs. RWX Volume Pattern**: Single-writer SQLite workloads (e.g., Tdarr server config) use Longhorn `ReadWriteOnce` (`RWO`) block volumes rather than `ReadWriteMany` (`RWX`) NFS share-managers to prevent lock contention and startup stalls, reserving `RWX` for shared ephemeral caches (e.g., Tdarr `/temp`).
 
-### 2. High Availability Control Plane with `kube-vip`
+### 2. High Availability Control Plane & Workload Balancing
 * Master nodes run an odd-numbered etcd cluster (3 nodes).
 * `kube-vip` provides a floating virtual IP (e.g. `10.90.16.50:6443`) across all masters. Worker nodes and GitOps engines communicate exclusively through the VIP, preventing single-point failure during master maintenance.
+* **Descheduler & Zone Spread**: All nodes carry `topology.kubernetes.io/zone=<hypervisor>` labels, heavy deployments define soft `podAntiAffinity`, and Kubernetes Descheduler rebalances pods across underutilized workers.
 
 ### 3. Hypervisor Fleet with Corosync Quorum
 * Proxmox VE hosts form an integrated cluster sharing storage (`TNBackups`), network bridges (`vmbr0`), and cluster-wide PCI device mappings.
@@ -98,4 +101,4 @@ In standard Kubernetes clusters, pods and persistent storage often share nodes. 
 ### 5. Automated Hardware & OS Lifecycle
 * **Bare-Metal Provisioning**: Unattended network boot via iPXE (`netboot.xyz`) and Proxmox automated answer files (`answer.toml`).
 * **Hypervisor Updates**: Automated rolling update orchestrator hosted on TrueNAS, verifying cluster quorum before and after updating each hypervisor.
-* **Kubernetes Node Upgrades**: System Upgrade Controller (SUC) for rolling RKE2 upgrades; Kured for guarded OS reboots between 02:00 and 05:00.
+* **Kubernetes Node Upgrades**: System Upgrade Controller (SUC) tracking the RKE2 `stable` channel for rolling upgrades, Ubuntu 24.04 HWE kernel (`linux-generic-hwe-24.04`) via cloud-init, and Kured for guarded OS reboots between 02:00 and 05:00.

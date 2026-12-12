@@ -3,15 +3,15 @@
 **Author:** Ryan Watson ([@thaleus1](https://github.com/thaleus1))  
 **Repository:** [tn-homelab-howto](https://github.com/thaleus1/tn-homelab-howto)
 
-This directory contains the declarative **OpenTofu** (Terraform-compatible) automation suite to provision a complete 12-node virtual machine topology across a Proxmox VE hypervisor cluster.
+This directory contains the declarative **OpenTofu** (Terraform-compatible) automation suite to provision a complete 13-node virtual machine topology across a Proxmox VE hypervisor cluster (using Ubuntu 24.04 HWE kernel `linux-generic-hwe-24.04` and RKE2 `stable` channel).
 
 ---
 
 ## 🚀 Topology Overview
 
 * **3 Control-Plane Master VMs** (`rke2-master1..3`): 4 vCPUs, 8 GB RAM, 50 GB OS disk. Distributed across separate hypervisors for etcd quorum.
-* **3 Dedicated Longhorn Storage VMs** (`rke2-longhorn1..3`): 4 vCPUs, 16 GB RAM, 50 GB OS disk + **1.45 TB dedicated NVMe virtual disk** for synchronous 3x replica storage.
-* **6 Compute Worker VMs** (`rke2-worker1..6`): 4 vCPUs, 12 GB RAM, 50 GB OS disk, with optional Intel QuickSync iGPU PCIe pass-through.
+* **3 Dedicated Longhorn Storage VMs** (`rke2-longhorn1,3,4`): 4 vCPUs, 16 GB RAM, 50 GB OS disk + **1.45 TB dedicated NVMe virtual disk** for synchronous 3x replica storage.
+* **7 Compute Worker VMs** (`rke2-worker1..7`): 4–8 vCPUs, 12 GB RAM, 50 GB OS disk, with optional Intel QuickSync iGPU PCIe pass-through.
 
 ---
 
@@ -40,4 +40,4 @@ tofu init
 tofu plan
 tofu apply
 ```
-Within ~3 minutes, all 12 VMs are created, configured via Cloud-Init, attached to your VLAN bridge, and booted.
+Within ~3 minutes, all 13 VMs are created, configured via Cloud-Init, attached to your VLAN bridge, and booted.

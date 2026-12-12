@@ -1,7 +1,7 @@
 # 🌐 Enterprise Homelab & GitOps Reference Architecture
 
 [![Author](https://img.shields.io/badge/Author-Ryan%20Watson-blue.svg)](https://github.com/thaleus1)
-[![Kubernetes](https://img.shields.io/badge/Kubernetes-RKE2%20v1.37.2-326CE5.svg?logo=kubernetes&logoColor=white)](https://docs.rke2.io/)
+[![Kubernetes](https://img.shields.io/badge/Kubernetes-RKE2%20v1.37.3-326CE5.svg?logo=kubernetes&logoColor=white)](https://docs.rke2.io/)
 [![Hypervisor](https://img.shields.io/badge/Hypervisor-Proxmox%20VE%209.x-E57000.svg?logo=proxmox&logoColor=white)](https://proxmox.com/)
 [![IaC](https://img.shields.io/badge/IaC-OpenTofu-FFDA63.svg?logo=opentofu&logoColor=black)](https://opentofu.org/)
 [![GitOps](https://img.shields.io/badge/GitOps-Rancher%20Fleet-0075A8.svg?logo=rancher&logoColor=white)](https://fleet.rancher.io/)
@@ -54,6 +54,7 @@ flowchart TD
             W4["Worker 4 (12GB + iGPU)"]
             W5["Worker 5 (12GB + iGPU)"]
             W6["Worker 6 (12GB + iGPU)"]
+            W7["Worker 7 (12GB + iGPU)"]
         end
     end
 
@@ -99,10 +100,10 @@ tn-homelab-howto/
 ├── docs/                        # 📖 Comprehensive architecture, DR, and deployment runbooks
 ├── infra/                       # 🏗️ OpenTofu IaC suite to build VMs on Proxmox VE
 │   ├── versions.tf, variables.tf# Provider and variable declarations
-│   ├── cloud_init.tf            # Standard Ubuntu 24.04 cloud-init snippet
+│   ├── cloud_init.tf            # Ubuntu 24.04 HWE + RKE2 stable cloud-init snippet
 │   ├── vms_masters.tf           # 3 Control-plane master VMs (etcd quorum)
 │   ├── vms_storage.tf           # 3 Dedicated Longhorn storage VMs (1.45TB NVMe disks)
-│   ├── vms_workers.tf           # 6 Compute worker VMs (with PCIe GPU pass-through)
+│   ├── vms_workers.tf           # 7 Compute worker VMs (with PCIe GPU pass-through)
 │   ├── terraform.tfvars.example # Turnkey example variables file
 │   ├── scripts/                 # 🤖 Hypervisor lifecycle automation
 │   │   └── pve_rolling_update.py# Quorum-guarded Proxmox rolling update orchestrator
@@ -123,7 +124,7 @@ tn-homelab-howto/
 │   ├── cloudflare/              # Outbound Cloudflare Tunnel connector deployment
 │   ├── traefik/                 # Traefik v3 Helm values and TLS store
 │   ├── authentik/               # Authentik SSO values & ForwardAuth middleware
-│   └── lifecycle/               # SUC rolling K8s upgrade plans & Kured reboot windows
+│   └── lifecycle/               # SUC stable-channel upgrade plans, Descheduler, & Kured
 │
 └── apps/                        # 📦 Curated application manifests
     ├── media/                   # Plex & Jellyfin (Intel QuickSync hardware acceleration)

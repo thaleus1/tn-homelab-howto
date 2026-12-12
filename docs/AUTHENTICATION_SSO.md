@@ -17,7 +17,7 @@ flowchart LR
     Traefik -->|ForwardAuth Middleware| Authentik["Authentik SSO"]
 
     subgraph Authenticated ["Cluster Applications"]
-        App1["Sonarr / Radarr / Prowlarr"]
+        App1["Sonarr / Radarr / Prowlarr / Tdarr"]
         App2["Uptime Kuma / Homarr"]
         App3["GitLab (Native OIDC)"]
     end
@@ -30,10 +30,12 @@ flowchart LR
 ## 2. Ingress Traffic Routing Strategies
 
 ### 1. Web Applications (Cloudflare Tunnel + Authentik ForwardAuth)
-Standard homelab management interfaces (Sonarr, Radarr, Prowlarr, Uptime Kuma, Home Assistant, etc.) have **zero inbound open ports on the firewall**:
+Standard homelab management interfaces (Sonarr, Radarr, Prowlarr, Tdarr, Uptime Kuma, Home Assistant, etc.) have **zero inbound open ports on the firewall**:
 * All inbound traffic travels through outbound-only Cloudflare Tunnels (`cloudflared`).
 * Traefik enforces the `authentik@kubernetescrd` ForwardAuth middleware.
 * Unauthenticated requests are immediately redirected to the Authentik login portal with MFA enforcement.
+* Each ForwardAuth application should have its own dedicated `ProxyProvider` (`forward_domain` mode) + `Application` entry attached to the **Embedded Outpost** so it appears in the user portal and logs cleanly.
+* **Resource Sizing Note**: When running the Embedded Outpost inside `authentik-server`, Gunicorn master + 2 ASGI workers + outpost processes consume ~860 MiB RSS at baseline; allocate at least **`1Gi` memory request / `2Gi` memory limit** for `server` to prevent `OOMKilled` (`Exit Code 137`) restart loops.
 
 ### 2. High-Bandwidth Media Streaming (Direct Port Forwarding)
 Plex and Jellyfin require direct TCP throughput to preserve 4K HDR Direct Play and adhere to Cloudflare Terms of Service:
@@ -54,7 +56,7 @@ metadata:
   namespace: traefik
 spec:
   forwardAuth:
-    address: http://authentik-server.authentik.svc.cluster.local:9000/outpost.goauthentik.io/auth/traefik
+    address: http://authentik-server.authentik.svc.cluster.local/outpost.goauthentik.io/auth/traefik
     trustForwardHeader: true
     authResponseHeaders:
       - X-authentik-username
